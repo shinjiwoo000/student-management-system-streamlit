@@ -1,0 +1,6 @@
+name,roll,course,year
+Minji Kim,001,Computer Science,1st
+Jisoo Park,002,Data Science,2nd
+Hyunwoo Lee,003,Software Engineering,3rd
+Duplicate Row,001,Computer Science,1st
+,004,Computer Science,2nd
