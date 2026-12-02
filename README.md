@@ -18,6 +18,7 @@ The application allows administrators to manage student records, attendance, and
 | 오류 수정 | 학생 등록: 빈 이름·학번 저장 차단, 모든 오류를 "Roll number already exists"로 표시하던 `except:`를 중복 오류만 잡도록 수정 | 팀원 A |
 | 오류 수정 | 출석 체크: 이미 Absent로 저장한 날도 화면 기본값이 Present라 다시 제출하면 덮어쓰던 문제 수정 | 팀원 A |
 | 자동 검사 | GitHub Actions(`.github/workflows/python-check.yml`): PR마다 flake8 문법 검사, 컴파일 검사, `test_helpers.py` 실행 | 팀원 A |
+| 신규 기능 | 출석률 분석(Attendance Analytics) 메뉴: 기간 선택, 학생별 출석·결석·출석률(%) 표와 차트, 기준(기본 75%) 미만 학생 경고 | 팀원 B |
 
 ---
 
@@ -28,6 +29,7 @@ The application allows administrators to manage student records, attendance, and
 - Manage student marks  
 - Import student data using CSV (invalid rows are listed and skipped, see `sample_students.csv`)
 - Edit and delete students in Student Registry
+- Attendance analytics: attendance rate per student for a date range, with a warning for students below a threshold
 - Interactive dashboard with statistics  
 - SQLite database integration  
 
@@ -83,7 +85,6 @@ streamlit run app.py
 ## 📊 Future Enhancements
 
 - Admin authentication system  
-- Attendance percentage analytics  
 - Export reports to CSV  
 - Cloud deployment  
 
