@@ -3,7 +3,7 @@ import sqlite3
 import pandas as pd
 from datetime import date
 
-from helpers import YEARS, validate_students_csv
+from helpers import YEARS, attendance_summary, validate_students_csv
 
 # ---------------- DATABASE CONFIG ----------------
 conn = sqlite3.connect("database.db", check_same_thread=False)
@@ -26,7 +26,7 @@ st.set_page_config(page_title="Pro Student Manager", page_icon="🎓", layout="w
 st.title("🎓 Student Management System")
 
 # Sidebar Navigation
-menu = st.sidebar.selectbox("Main Menu", ["Dashboard", "Take Attendance", "Manage Marks", "Bulk Import (CSV)", "Student Registry"])
+menu = st.sidebar.selectbox("Main Menu", ["Dashboard", "Take Attendance", "Manage Marks", "Bulk Import (CSV)", "Student Registry", "Attendance Analytics"])
 
 # Helper: Load Students safely
 def get_all_students():
@@ -218,3 +218,42 @@ elif menu == "Student Registry":
         st.divider()
         st.write("### All students")
         st.dataframe(get_all_students(), use_container_width=True, hide_index=True)
+# ---------------- 6. ATTENDANCE ANALYTICS ----------------
+elif menu == "Attendance Analytics":
+    st.subheader("📈 Attendance Analytics")
+    df_att = pd.read_sql("SELECT roll, date, status FROM attendance", conn)
+    if df_att.empty:
+        st.info("No attendance recorded yet. Use Take Attendance first.")
+    else:
+        dates = pd.to_datetime(df_att['date']).dt.date
+        f1, f2 = st.columns(2)
+        picked = f1.date_input("Date range", (dates.min(), dates.max()))
+        threshold = f2.slider("Warning threshold (%)", 0, 100, 75, step=5)
+        if len(picked) != 2:
+            st.info("Pick an end date.")
+            st.stop()
+        in_range = df_att[(dates >= picked[0]) & (dates <= picked[1])]
+        if in_range.empty:
+            st.info("No attendance in this date range.")
+            st.stop()
+
+        summary = attendance_summary(in_range, threshold).merge(
+            get_all_students()[['roll', 'name']], on='roll', how='left')
+
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Days recorded", in_range['date'].nunique())
+        m2.metric("Average attendance", f"{summary['rate'].mean():.1f}%")
+        m3.metric(f"Below {threshold}%", int(summary['below'].sum()))
+
+        st.write("### Attendance rate by student (%)")
+        st.bar_chart(summary, x='roll', y='rate', color="#29b5e8")
+
+        low = summary[summary['below']]
+        if low.empty:
+            st.success(f"Every student is at or above {threshold}%.")
+        else:
+            st.warning(f"{len(low)} student(s) below {threshold}%: "
+                       + ", ".join(f"{r.name} ({r.roll}, {r.rate}%)" for r in low.itertuples()))
+
+        st.dataframe(summary[['roll', 'name', 'present', 'absent', 'total', 'rate']],
+                     use_container_width=True, hide_index=True)

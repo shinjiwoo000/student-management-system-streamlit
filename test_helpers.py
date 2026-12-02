@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from helpers import validate_students_csv
+from helpers import attendance_summary, validate_students_csv
 
 
 def test_validate_students_csv():
@@ -26,6 +26,20 @@ def test_validate_students_csv():
     assert errors == ["Missing column(s): roll, course, year"], errors
 
 
+def test_attendance_summary():
+    df = pd.DataFrame({
+        "roll": ["001", "001", "001", "001", "002", "002"],
+        "status": ["Present", "Present", "Present", "Absent", "Absent", "Present"],
+    })
+    summary = attendance_summary(df, threshold=75)
+    assert summary["roll"].tolist() == ["002", "001"], summary
+    assert summary["present"].tolist() == [1, 3]
+    assert summary["total"].tolist() == [2, 4]
+    assert summary["rate"].tolist() == [50.0, 75.0]
+    assert summary["below"].tolist() == [True, False]  # exactly 75% is not below 75%
+
+
 if __name__ == "__main__":
     test_validate_students_csv()
+    test_attendance_summary()
     print("ok")

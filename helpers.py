@@ -29,3 +29,18 @@ def validate_students_csv(df, existing_rolls):
             seen.add(row["roll"])
             keep.append(i)
     return df.loc[keep], errors
+
+
+def attendance_summary(df, threshold):
+    """Per-student attendance rate from attendance rows (columns: roll, status).
+
+    Returns one row per roll: present, absent, total, rate (%) and below (rate < threshold),
+    sorted from the lowest rate.
+    """
+    present = df["status"].eq("Present")
+    summary = (df.assign(present=present, absent=~present)
+                 .groupby("roll", as_index=False)[["present", "absent"]].sum())
+    summary["total"] = summary["present"] + summary["absent"]
+    summary["rate"] = (summary["present"] / summary["total"] * 100).round(1)
+    summary["below"] = summary["rate"] < threshold
+    return summary.sort_values(["rate", "roll"]).reset_index(drop=True)
